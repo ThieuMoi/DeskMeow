@@ -1,0 +1,47 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- 3/4 Left-Facing Stylized Head & Ears (centered around 118, 76) -->
+    <Geometry x:Key="CatHeadGeometry">
+        M 76,74 C 76,50 96,42 118,42 C 142,42 158,52 158,76 C 158,98 140,108 116,108 C 92,108 76,96 76,74 Z
+    </Geometry>
+
+    <Geometry x:Key="CatForeheadStripesGeometry">
+        M 106,44 L 109,54 M 114,43 L 114,55 M 122,44 L 119,54
+        M 145,70 L 155,71 M 146,78 L 156,78
+    </Geometry>
+
+    <!-- Viewer-Left Ear -->
+    <Geometry x:Key="CatLeftEarOuterGeometry">
+        M 82,56 L 80,24 C 80,19 85,18 89,22 L 106,45 Z
+    </Geometry>
+    <Geometry x:Key="CatLeftEarInnerGeometry">
+        M 85,51 L 84,29 L 100,45 Z
+    </Geometry>
+
+    <!-- Viewer-Right Ear -->
+    <Geometry x:Key="CatRightEarOuterGeometry">
+        M 128,45 L 144,23 C 148,19 153,21 153,26 L 151,58 Z
+    </Geometry>
+    <Geometry x:Key="CatRightEarInnerGeometry">
+        M 133,46 L 146,29 L 147,53 Z
+    </Geometry>
+
+    <!-- 3/4 Face Details (shifted slightly left for 3/4 perspective) -->
+    <Geometry x:Key="CatNoseGeometry">
+        M 92,83 L 99,83 L 95.5,87.5 Z
+    </Geometry>
+    <Geometry x:Key="CatMouthGeometry">
+        M 88,90 C 90.5,93.5 94.5,92 95.5,88.5 C 96.5,92 100.5,93.5 103,90
+    </Geometry>
+    <Geometry x:Key="CatWhiskersGeometry">
+        M 82,81 L 60,78 M 81,86 L 58,87 M 83,91 L 63,96
+        M 118,83 L 138,81 M 119,88 L 140,89 M 117,93 L 135,98
+    </Geometry>
+
+    <!-- Cute Heart -->
+    <Geometry x:Key="HeartGeometry">
+        M 8,14 C 8,14 1,9 1,4.5 C 1,2 3,0.5 5,0.5 C 6.5,0.5 7.6,1.4 8,2.5 C 8.4,1.4 9.5,0.5 11,0.5 C 13,0.5 15,2 15,4.5 C 15,9 8,14 8,14 Z
+    </Geometry>
+
+</ResourceDictionary>
