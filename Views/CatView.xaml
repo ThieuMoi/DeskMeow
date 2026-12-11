@@ -1,7 +1,7 @@
 <UserControl x:Class="DeskCat.Views.CatView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Width="360" Height="260"
+             Width="360" Height="276"
              Background="Transparent">
     <UserControl.Resources>
         <ResourceDictionary>
@@ -11,7 +11,7 @@
         </ResourceDictionary>
     </UserControl.Resources>
 
-    <Canvas x:Name="RootCanvas" Width="360" Height="260" Background="{Binding CanvasBackgroundBrush}">
+    <Canvas x:Name="RootCanvas" Width="360" Height="276" Background="{Binding CanvasBackgroundBrush}">
         <!-- Procedural Undulating S-Curve Bezier Tail (seamless, no outline) -->
         <Path x:Name="TailPath"
               Stroke="{Binding BodyBrush}"
@@ -20,11 +20,11 @@
               StrokeEndLineCap="Round"
               IsHitTestVisible="False"/>
 
-        <!-- Cute Rounded Hind Paws -->
-        <Ellipse x:Name="RightHindPaw" Canvas.Left="118" Canvas.Top="183" Width="26" Height="18"
-                 Fill="{Binding BellyBrush}" Stroke="#8C9099" StrokeThickness="1.2" IsHitTestVisible="False"/>
-        <Ellipse x:Name="LeftHindPaw" Canvas.Left="182" Canvas.Top="183" Width="26" Height="18"
-                 Fill="{Binding BellyBrush}" Stroke="#8C9099" StrokeThickness="1.2" IsHitTestVisible="False"/>
+        <!-- Cute Compact Hind Feet (tucked snugly under belly, clearly visible above keyboard) -->
+        <Ellipse x:Name="RightHindPaw" Canvas.Left="124" Canvas.Top="192" Width="22" Height="13"
+                 Fill="{Binding BellyBrush}" Stroke="#B36B7078" StrokeThickness="1.1" IsHitTestVisible="False"/>
+        <Ellipse x:Name="LeftHindPaw" Canvas.Left="166" Canvas.Top="192" Width="22" Height="13"
+                 Fill="{Binding BellyBrush}" Stroke="#B36B7078" StrokeThickness="1.1" IsHitTestVisible="False"/>
 
         <!-- Deformable Procedural Bezier Torso + Seamless Neck (draggable) -->
         <Canvas x:Name="BodyHitArea" Background="Transparent" Cursor="SizeAll"
@@ -36,18 +36,18 @@
                   Opacity="0.9"/>
         </Canvas>
 
-        <!-- 3D Trapezoid Keyboard Chassis (behind KeyboardKeysCanvas) -->
-        <Path Data="M 114,200 L 294,200 Q 299,200 301,205 L 312,246 Q 313,252 306,252 L 102,252 Q 95,252 96,246 L 107,205 Q 109,200 114,200 Z"
+        <!-- 3D Trapezoid Keyboard Chassis (tucked right below hind feet) -->
+        <Path Data="M 114,209 L 294,209 Q 299,209 301,214 L 312,255 Q 313,261 306,261 L 102,261 Q 95,261 96,255 L 107,214 Q 109,209 114,209 Z"
               Fill="#16171A" IsHitTestVisible="False"/>
         <Path x:Name="KeyboardChassisPath"
-              Data="M 114,197 L 294,197 Q 299,197 301,202 L 311,242 Q 312,248 305,248 L 103,248 Q 96,248 97,242 L 107,202 Q 109,197 114,197 Z"
+              Data="M 114,206 L 294,206 Q 299,206 301,211 L 311,251 Q 312,257 305,257 L 103,257 Q 96,257 97,251 L 107,211 Q 109,206 114,206 Z"
               Fill="{Binding KeyboardBrush}" Stroke="#14151A" StrokeThickness="1.4" IsHitTestVisible="False"/>
 
         <!-- Dynamic 3D Trapezoid Keycaps populated in code-behind -->
-        <Canvas x:Name="KeyboardKeysCanvas" Canvas.Left="96" Canvas.Top="196" Width="216" Height="54"/>
+        <Canvas x:Name="KeyboardKeysCanvas" Canvas.Left="96" Canvas.Top="205" Width="216" Height="54"/>
 
         <!-- Tilted Ergonomic Oval Mouse (viewer's left, clear of keyboard edge) -->
-        <Canvas x:Name="MouseGroup" Canvas.Left="44" Canvas.Top="198" Width="36" Height="40"
+        <Canvas x:Name="MouseGroup" Canvas.Left="44" Canvas.Top="207" Width="36" Height="40"
                 RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
             <Canvas.RenderTransform>
                 <TransformGroup>
@@ -90,28 +90,32 @@
               Stroke="#7D828C" StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
               Opacity="0.40" IsHitTestVisible="False"/>
 
-        <!-- Cat's Right Mitten Paw (viewer's left, rests on mouse or types left-half keys) -->
-        <Canvas x:Name="RightPawGroup" Canvas.Left="-12" Canvas.Top="-9" Width="24" Height="18"
+        <!-- Cat's Right Mitten Paw (viewer's left, rests on mouse or curls cutely near belly) -->
+        <Canvas x:Name="RightPawGroup" Canvas.Left="-10" Canvas.Top="-7.5" Width="20" Height="15"
                 RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
             <Canvas.RenderTransform>
                 <TransformGroup>
                     <ScaleTransform x:Name="RightPawScale" ScaleX="1" ScaleY="1"/>
-                    <TranslateTransform x:Name="RightPawTranslate" X="64" Y="208"/>
+                    <TranslateTransform x:Name="RightPawTranslate" X="64" Y="217"/>
                 </TransformGroup>
             </Canvas.RenderTransform>
-            <Ellipse Width="24" Height="18" Fill="{Binding BellyBrush}" Stroke="#8C9099" StrokeThickness="1.4"/>
+            <Ellipse Width="20" Height="15" Fill="{Binding BellyBrush}" Stroke="#B36B7078" StrokeThickness="1.1"/>
+            <Path Data="M 6,11 Q 10,13 14,11" Stroke="#806B7078" StrokeThickness="1.0"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
         </Canvas>
 
-        <!-- Cat's Left Mitten Paw (viewer's right, types right-half keys + spacebar) -->
-        <Canvas x:Name="LeftPawGroup" Canvas.Left="-12" Canvas.Top="-9" Width="24" Height="18"
+        <!-- Cat's Left Mitten Paw (viewer's right, curls cutely near belly & strikes keys) -->
+        <Canvas x:Name="LeftPawGroup" Canvas.Left="-10" Canvas.Top="-7.5" Width="20" Height="15"
                 RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
             <Canvas.RenderTransform>
                 <TransformGroup>
                     <ScaleTransform x:Name="LeftPawScale" ScaleX="1" ScaleY="1"/>
-                    <TranslateTransform x:Name="LeftPawTranslate" X="196" Y="198"/>
+                    <TranslateTransform x:Name="LeftPawTranslate" X="172" Y="184"/>
                 </TransformGroup>
             </Canvas.RenderTransform>
-            <Ellipse Width="24" Height="18" Fill="{Binding BellyBrush}" Stroke="#8C9099" StrokeThickness="1.4"/>
+            <Ellipse Width="20" Height="15" Fill="{Binding BellyBrush}" Stroke="#B36B7078" StrokeThickness="1.1"/>
+            <Path Data="M 6,11 Q 10,13 14,11" Stroke="#806B7078" StrokeThickness="1.0"
+                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
         </Canvas>
 
         <!-- Cat Head Group (3/4 left-facing, plump upright over pelvis, separate hit area for Patting) -->
@@ -155,74 +159,81 @@
             <Path x:Name="HeadStripesPath" Data="{StaticResource CatForeheadStripesGeometry}"
                   Stroke="{Binding StripesBrush}" StrokeThickness="2.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
 
-            <!-- Rosy Cheeks (hidden at rest, brighten when patted) -->
-            <Ellipse x:Name="LeftCheek" Canvas.Left="78" Canvas.Top="86" Width="11" Height="6"
-                     Fill="#FF8FA3" Opacity="0"/>
-            <Ellipse x:Name="RightCheek" Canvas.Left="116" Canvas.Top="88" Width="12" Height="6.5"
-                     Fill="#FF8FA3" Opacity="0"/>
+            <!-- 2.5D Face Parallax Group (eyes, nose, mouth, cheeks, whiskers) -->
+            <Canvas x:Name="FaceGroup">
+                <Canvas.RenderTransform>
+                    <TranslateTransform x:Name="FaceParallaxTranslate" X="0" Y="0"/>
+                </Canvas.RenderTransform>
 
-            <!-- Viewer-Left Eye (18x21, clipped open-eye group + crisp closed arcs) -->
-            <Canvas x:Name="LeftEyeCanvas" Canvas.Left="82" Canvas.Top="59" Width="18" Height="21">
-                <Canvas x:Name="LeftEyeOpenGroup" Width="18" Height="21">
-                    <Canvas.Clip>
-                        <EllipseGeometry Center="9,10.5" RadiusX="9" RadiusY="10.5"/>
-                    </Canvas.Clip>
-                    <Ellipse x:Name="LeftEyeIris" Width="18" Height="21" Fill="{Binding EyesBrush}"/>
-                    <Ellipse x:Name="LeftPupil" Canvas.Left="4" Canvas.Top="3.5" Width="10" Height="14"
-                             Fill="#14151A" RenderTransformOrigin="0.5,0.5">
-                        <Ellipse.RenderTransform>
-                            <TransformGroup>
-                                <ScaleTransform x:Name="LeftPupilScale" ScaleX="1" ScaleY="1"/>
-                                <TranslateTransform x:Name="LeftPupilTranslate" X="0" Y="0"/>
-                            </TransformGroup>
-                        </Ellipse.RenderTransform>
-                    </Ellipse>
-                    <Ellipse Canvas.Left="5.5" Canvas.Top="5.5" Width="2.5" Height="2.5" Fill="#FFFFFF" IsHitTestVisible="False">
-                        <Ellipse.RenderTransform>
-                            <TranslateTransform x:Name="LeftEyeHighlightTranslate" X="0" Y="0"/>
-                        </Ellipse.RenderTransform>
-                    </Ellipse>
+                <!-- Rosy Cheeks (hidden at rest, brighten when patted) -->
+                <Ellipse x:Name="LeftCheek" Canvas.Left="78" Canvas.Top="86" Width="11" Height="6"
+                         Fill="#FF8FA3" Opacity="0"/>
+                <Ellipse x:Name="RightCheek" Canvas.Left="116" Canvas.Top="88" Width="12" Height="6.5"
+                         Fill="#FF8FA3" Opacity="0"/>
+
+                <!-- Viewer-Left Eye (18x21, clipped open-eye group + crisp closed arcs) -->
+                <Canvas x:Name="LeftEyeCanvas" Canvas.Left="82" Canvas.Top="59" Width="18" Height="21">
+                    <Canvas x:Name="LeftEyeOpenGroup" Width="18" Height="21">
+                        <Canvas.Clip>
+                            <EllipseGeometry Center="9,10.5" RadiusX="9" RadiusY="10.5"/>
+                        </Canvas.Clip>
+                        <Ellipse x:Name="LeftEyeIris" Width="18" Height="21" Fill="{Binding EyesBrush}"/>
+                        <Ellipse x:Name="LeftPupil" Canvas.Left="4" Canvas.Top="3.5" Width="10" Height="14"
+                                 Fill="#14151A" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="LeftPupilScale" ScaleX="1" ScaleY="1"/>
+                                    <TranslateTransform x:Name="LeftPupilTranslate" X="0" Y="0"/>
+                                </TransformGroup>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse Canvas.Left="5.5" Canvas.Top="5.5" Width="2.5" Height="2.5" Fill="#FFFFFF" IsHitTestVisible="False">
+                            <Ellipse.RenderTransform>
+                                <TranslateTransform x:Name="LeftEyeHighlightTranslate" X="0" Y="0"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Canvas>
+                    <Path x:Name="LeftHappyLid" Data="M 1,13 Q 9,3 17,13" Stroke="#D1D5DB" StrokeThickness="2.5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
+                    <Path x:Name="LeftSleepLid" Data="M 1,12 Q 9,17 17,12" Stroke="#D1D5DB" StrokeThickness="2.5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
                 </Canvas>
-                <Path x:Name="LeftHappyLid" Data="M 1,13 Q 9,3 17,13" Stroke="#D1D5DB" StrokeThickness="2.5"
-                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
-                <Path x:Name="LeftSleepLid" Data="M 1,12 Q 9,17 17,12" Stroke="#D1D5DB" StrokeThickness="2.5"
-                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
-            </Canvas>
 
-            <!-- Viewer-Right Eye (24x21, clipped open-eye group + crisp closed arcs) -->
-            <Canvas x:Name="RightEyeCanvas" Canvas.Left="107" Canvas.Top="60" Width="24" Height="21">
-                <Canvas x:Name="RightEyeOpenGroup" Width="24" Height="21">
-                    <Canvas.Clip>
-                        <EllipseGeometry Center="12,10.5" RadiusX="12" RadiusY="10.5"/>
-                    </Canvas.Clip>
-                    <Ellipse x:Name="RightEyeIris" Width="24" Height="21" Fill="{Binding EyesBrush}"/>
-                    <Ellipse x:Name="RightPupil" Canvas.Left="6" Canvas.Top="3.5" Width="12" Height="14"
-                             Fill="#14151A" RenderTransformOrigin="0.5,0.5">
-                        <Ellipse.RenderTransform>
-                            <TransformGroup>
-                                <ScaleTransform x:Name="RightPupilScale" ScaleX="1" ScaleY="1"/>
-                                <TranslateTransform x:Name="RightPupilTranslate" X="0" Y="0"/>
-                            </TransformGroup>
-                        </Ellipse.RenderTransform>
-                    </Ellipse>
-                    <Ellipse Canvas.Left="8" Canvas.Top="5.5" Width="3" Height="3" Fill="#FFFFFF" IsHitTestVisible="False">
-                        <Ellipse.RenderTransform>
-                            <TranslateTransform x:Name="RightEyeHighlightTranslate" X="0" Y="0"/>
-                        </Ellipse.RenderTransform>
-                    </Ellipse>
+                <!-- Viewer-Right Eye (24x21, clipped open-eye group + crisp closed arcs) -->
+                <Canvas x:Name="RightEyeCanvas" Canvas.Left="107" Canvas.Top="60" Width="24" Height="21">
+                    <Canvas x:Name="RightEyeOpenGroup" Width="24" Height="21">
+                        <Canvas.Clip>
+                            <EllipseGeometry Center="12,10.5" RadiusX="12" RadiusY="10.5"/>
+                        </Canvas.Clip>
+                        <Ellipse x:Name="RightEyeIris" Width="24" Height="21" Fill="{Binding EyesBrush}"/>
+                        <Ellipse x:Name="RightPupil" Canvas.Left="6" Canvas.Top="3.5" Width="12" Height="14"
+                                 Fill="#14151A" RenderTransformOrigin="0.5,0.5">
+                            <Ellipse.RenderTransform>
+                                <TransformGroup>
+                                    <ScaleTransform x:Name="RightPupilScale" ScaleX="1" ScaleY="1"/>
+                                    <TranslateTransform x:Name="RightPupilTranslate" X="0" Y="0"/>
+                                </TransformGroup>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                        <Ellipse Canvas.Left="8" Canvas.Top="5.5" Width="3" Height="3" Fill="#FFFFFF" IsHitTestVisible="False">
+                            <Ellipse.RenderTransform>
+                                <TranslateTransform x:Name="RightEyeHighlightTranslate" X="0" Y="0"/>
+                            </Ellipse.RenderTransform>
+                        </Ellipse>
+                    </Canvas>
+                    <Path x:Name="RightHappyLid" Data="M 2,13 Q 12,3 22,13" Stroke="#D1D5DB" StrokeThickness="2.5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
+                    <Path x:Name="RightSleepLid" Data="M 2,12 Q 12,17 22,12" Stroke="#D1D5DB" StrokeThickness="2.5"
+                          StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
                 </Canvas>
-                <Path x:Name="RightHappyLid" Data="M 2,13 Q 12,3 22,13" Stroke="#D1D5DB" StrokeThickness="2.5"
-                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
-                <Path x:Name="RightSleepLid" Data="M 2,12 Q 12,17 22,12" Stroke="#D1D5DB" StrokeThickness="2.5"
-                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" Visibility="Collapsed"/>
-            </Canvas>
 
-            <!-- Nose, Mouth & Whiskers -->
-            <Path x:Name="NosePath" Data="{StaticResource CatNoseGeometry}" Fill="{Binding NoseBrush}"/>
-            <Path x:Name="MouthPath" Data="{StaticResource CatMouthGeometry}" Stroke="#2D2522" StrokeThickness="1.6"
-                  Opacity="0.85" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
-            <Path Data="{StaticResource CatWhiskersGeometry}" Stroke="#9CA3AF" StrokeThickness="1.3"
-                  Opacity="0.85" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <!-- Nose, Mouth & Whiskers -->
+                <Path x:Name="NosePath" Data="{StaticResource CatNoseGeometry}" Fill="{Binding NoseBrush}"/>
+                <Path x:Name="MouthPath" Data="{StaticResource CatMouthGeometry}" Stroke="#2D2522" StrokeThickness="1.6"
+                      Opacity="0.85" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+                <Path Data="{StaticResource CatWhiskersGeometry}" Stroke="#9CA3AF" StrokeThickness="1.3"
+                      Opacity="0.85" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+            </Canvas>
         </Canvas>
 
         <!-- Floating Sleep Zzz -->

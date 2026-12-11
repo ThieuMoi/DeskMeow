@@ -19,13 +19,15 @@ public partial class CatView : UserControl
     public IntPtr HostHwnd { get; set; }
 
     private const double KeyboardCanvasLeft = 96.0;
-    private const double KeyboardCanvasTop = 196.0;
+    private const double KeyboardCanvasTop = 205.0;
     private const double MouseRestCenterX = 62.0;
-    private const double MouseRestCenterY = 216.0;
+    private const double MouseRestCenterY = 225.0;
     private const double RightPawKeyboardX = 148.0;
-    private const double RightPawKeyboardY = 198.0;
-    private const double LeftPawRestCenterX = 196.0;
-    private const double LeftPawRestCenterY = 198.0;
+    private const double RightPawKeyboardY = 207.0;
+    private const double RightPawCurledX = 124.0;
+    private const double RightPawCurledY = 184.0;
+    private const double LeftPawRestCenterX = 172.0;
+    private const double LeftPawRestCenterY = 184.0;
 
     private static readonly SolidColorBrush AccentKeyBrush = FreezeBrush(Color.FromRgb(0xE5, 0xA9, 0x52));
     private static readonly SolidColorBrush ModifierKeyBrush = FreezeBrush(Color.FromRgb(0xD8, 0xD4, 0xCC));
@@ -73,13 +75,18 @@ public partial class CatView : UserControl
     private double _wheelFlickOffset;
     private double _rightPawMouseBlend = 1.0;
 
-    // Eye tracking state
+    // Eye tracking & 2.5D head/neck gaze state
+    private long _lastKeyLookTick;
     private double _targetPupilX;
     private double _targetPupilY;
     private double _currentPupilX;
     private double _currentPupilY;
     private double _targetPupilScale = 1.0;
     private double _currentPupilScale = 1.0;
+    private double _targetGazeX;
+    private double _targetGazeY;
+    private double _currentGazeX;
+    private double _currentGazeY;
 
     // Idle, patting & procedural animation state
     private CatIdleState _lastIdleState = CatIdleState.Active;
@@ -247,6 +254,9 @@ public partial class CatView : UserControl
     private bool IsMouseRecentlyActive() =>
         _lastMouseActivityTick != 0 && Environment.TickCount64 - _lastMouseActivityTick < 800;
 
+    private bool IsMouseActiveWithin(long ms) =>
+        _lastMouseActivityTick != 0 && Environment.TickCount64 - _lastMouseActivityTick < ms;
+
     private bool IsRightPawOnKeyboard() =>
         !IsMouseRecentlyActive() &&
         _lastRightPawKeyTick != 0 &&
@@ -284,13 +294,16 @@ public partial class CatView : UserControl
                 double targetCanvasX = KeyboardCanvasLeft + info.X + info.Width / 2.0;
                 double targetCanvasY = KeyboardCanvasTop + info.Y + info.Height / 2.0;
                 TriggerPawStrike(info.Paw, targetCanvasX, targetCanvasY);
+                LookAtCanvasPoint(targetCanvasX, targetCanvasY);
             }
         }
         else if (isDown)
         {
             PawSide side = KeyboardLayout.GetPawForVk(vkCode);
             double fallbackX = side == PawSide.Right ? 148.0 : 244.0;
-            TriggerPawStrike(side, fallbackX, 218.0);
+            double fallbackY = KeyboardCanvasTop + 22.0;
+            TriggerPawStrike(side, fallbackX, fallbackY);
+            LookAtCanvasPoint(fallbackX, fallbackY);
         }
     }
 
@@ -301,7 +314,7 @@ public partial class CatView : UserControl
 
         PawSide resolved = ResolvePawSide(side);
         double targetX = resolved == PawSide.Right ? 150.0 : 240.0;
-        TriggerPawStrike(resolved, targetX, 220.0);
+        TriggerPawStrike(resolved, targetX, 236.0);
     }
 
     public void OnMouseButtonActivity(CatMouseButton button, bool isDown)
@@ -342,6 +355,7 @@ public partial class CatView : UserControl
         long tick = Environment.TickCount64;
         _lastMouseActivityTick = tick;
         _lastMouseMoveTick = tick;
+        _lastKeyLookTick = 0;
 
         if (_hasLastCursor)
         {
@@ -359,20 +373,44 @@ public partial class CatView : UserControl
         EnsureRenderingLoop();
     }
 
+    private bool IsKeyLookActive() =>
+        _lastKeyLookTick != 0 && Environment.TickCount64 - _lastKeyLookTick < 750;
+
+    private void LookAtCanvasPoint(double canvasX, double canvasY)
+    {
+        double eyeX = 134.0 + HeadTranslate.X;
+        double eyeY = 72.0 + HeadTranslate.Y;
+        double dx = canvasX - eyeX;
+        double dy = canvasY - eyeY;
+        double dist = Math.Max(1.0, Math.Sqrt(dx * dx + dy * dy));
+
+        _targetGazeX = Math.Clamp(dx / 95.0, -1.0, 1.0);
+        _targetGazeY = Math.Clamp(dy / 95.0, -1.0, 1.0);
+        _targetPupilX = Math.Clamp((dx / dist) * 3.5, -3.5, 3.5);
+        _targetPupilY = Math.Clamp((dy / dist) * 3.0, -3.0, 3.0);
+        _targetPupilScale = 1.12;
+        _lastKeyLookTick = Environment.TickCount64;
+        EnsureRenderingLoop();
+    }
+
     private void UpdateEyeTargetFromCursor()
     {
-        if (_idleState.State is CatIdleState.Daydream or CatIdleState.Sleepy)
+        if (_idleState.State is CatIdleState.Daydream or CatIdleState.Sleepy || IsKeyLookActive())
         {
             return;
         }
 
         if (_viewModel?.Settings.EyesFollowPointer != true)
         {
-            if (Math.Abs(_targetPupilX) > 0.01 || Math.Abs(_targetPupilY) > 0.01 || Math.Abs(_targetPupilScale - 1.0) > 0.01)
+            if (Math.Abs(_targetPupilX) > 0.01 || Math.Abs(_targetPupilY) > 0.01 ||
+                Math.Abs(_targetPupilScale - 1.0) > 0.01 ||
+                Math.Abs(_targetGazeX) > 0.01 || Math.Abs(_targetGazeY) > 0.01)
             {
                 _targetPupilX = 0;
                 _targetPupilY = 0;
                 _targetPupilScale = 1.0;
+                _targetGazeX = 0;
+                _targetGazeY = 0;
                 EnsureRenderingLoop();
             }
             return;
@@ -386,7 +424,7 @@ public partial class CatView : UserControl
 
     private void UpdateEyeTargetFromCursor(int screenX, int screenY)
     {
-        if (_idleState.State is CatIdleState.Daydream or CatIdleState.Sleepy)
+        if (_idleState.State is CatIdleState.Daydream or CatIdleState.Sleepy || IsKeyLookActive())
         {
             return;
         }
@@ -414,14 +452,20 @@ public partial class CatView : UserControl
             }
 
             double newScale = dist < 150.0 ? 1.24 : 1.0;
+            double newGazeX = Math.Clamp(dx / 180.0, -1.0, 1.0);
+            double newGazeY = Math.Clamp(dy / 180.0, -1.0, 1.0);
 
             if (Math.Abs(newX - _targetPupilX) > 0.1 ||
                 Math.Abs(newY - _targetPupilY) > 0.1 ||
-                Math.Abs(newScale - _targetPupilScale) > 0.02)
+                Math.Abs(newScale - _targetPupilScale) > 0.02 ||
+                Math.Abs(newGazeX - _targetGazeX) > 0.02 ||
+                Math.Abs(newGazeY - _targetGazeY) > 0.02)
             {
                 _targetPupilX = newX;
                 _targetPupilY = newY;
                 _targetPupilScale = newScale;
+                _targetGazeX = newGazeX;
+                _targetGazeY = newGazeY;
                 EnsureRenderingLoop();
             }
         }
@@ -560,11 +604,15 @@ public partial class CatView : UserControl
         }
         MouseWheelTranslate.Y = _wheelFlickOffset;
 
-        // 2. Paws (RightPaw = viewer-left on mouse/left-keys; LeftPaw = viewer-right on right-keys)
+        // 2. Paws (RightPaw = viewer-left on mouse / keyboard / curled near belly; LeftPaw = curled near belly & strikes keys)
         double rightMouseX = MouseRestCenterX + _currentMouseOffsetX + 2.0;
         double rightMouseY = MouseRestCenterY + _currentMouseOffsetY - 8.0;
-        double rightRestX = RightPawKeyboardX + (rightMouseX - RightPawKeyboardX) * _rightPawMouseBlend;
-        double rightRestY = RightPawKeyboardY + (rightMouseY - RightPawKeyboardY) * _rightPawMouseBlend;
+        bool mouseRecentForPose = IsMouseActiveWithin(1800);
+        double targetRightIdleX = mouseRecentForPose ? rightMouseX : RightPawCurledX;
+        double targetRightIdleY = mouseRecentForPose ? rightMouseY : RightPawCurledY;
+
+        double rightRestX = RightPawKeyboardX + (targetRightIdleX - RightPawKeyboardX) * _rightPawMouseBlend;
+        double rightRestY = RightPawKeyboardY + (targetRightIdleY - RightPawKeyboardY) * _rightPawMouseBlend;
         if (_rightPaw.Update(dt, rightRestX, rightRestY))
         {
             anyActive = true;
@@ -583,7 +631,16 @@ public partial class CatView : UserControl
         LeftPawScale.ScaleX = 1.0 + _leftPaw.Squash * 0.14;
         LeftPawScale.ScaleY = 1.0 - _leftPaw.Squash * 0.14;
 
-        // 3. Whole-body springs, typing energy & procedural Bezier rig
+        // 3. Whole-body springs, 2.5D head/neck gaze, typing energy & procedural Bezier rig
+        double gazeLerp = Math.Min(1.0, dt * 10.0);
+        _currentGazeX += (_targetGazeX - _currentGazeX) * gazeLerp;
+        _currentGazeY += (_targetGazeY - _currentGazeY) * gazeLerp;
+        FaceParallaxTranslate.X = _currentGazeX * 4.5;
+        FaceParallaxTranslate.Y = _currentGazeY * 3.5;
+        if (Math.Abs(_targetGazeX - _currentGazeX) > 0.005 || Math.Abs(_targetGazeY - _currentGazeY) > 0.005)
+        {
+            anyActive = true;
+        }
         if (_typingEnergy > 0.005)
         {
             _typingEnergy = Math.Max(0.0, _typingEnergy - dt * 1.4);
@@ -838,6 +895,8 @@ public partial class CatView : UserControl
         else if (state == CatIdleState.Sleepy)
         {
             targetHeadY = 2.5 + Math.Sin(_idleAnimTime * 2.1) * 1.6;
+            _targetGazeX = 0.0;
+            _targetGazeY = 0.25;
             const double zPeriod = 2.4;
             UpdateFloatingElement(_idleAnimTime, zPeriod, 0.0, 1.0, _z1Translate, Z1, 16.0);
             UpdateFloatingElement(_idleAnimTime, zPeriod, 0.33, 1.0, _z2Translate, Z2, 18.0);
@@ -850,6 +909,8 @@ public partial class CatView : UserControl
             _targetPupilX = 1.8;
             _targetPupilY = -2.2;
             _targetPupilScale = 1.0;
+            _targetGazeX = 0.35;
+            _targetGazeY = -0.35;
 
             _blinkTimer += dt;
             if (!_isBlinking && _blinkTimer >= 3.4)
@@ -904,9 +965,9 @@ public partial class CatView : UserControl
         double chestY = 108.0 + _chestY.Value + breathe * 0.6;
         double spineBend = _chestX.Value * 0.65;
 
-        HeadTranslate.X = _chestX.Value * 1.05;
-        HeadTranslate.Y = _chestY.Value * 0.95 + _currentHeadY + breathe * 0.4;
-        HeadRotate.Angle = _bodyTilt.Value * 0.55 + _currentHeadAngle;
+        HeadTranslate.X = _chestX.Value * 1.05 + _currentGazeX * 6.5;
+        HeadTranslate.Y = _chestY.Value * 0.95 + _currentHeadY + breathe * 0.4 + _currentGazeY * 5.0;
+        HeadRotate.Angle = _bodyTilt.Value * 0.55 + _currentHeadAngle + _currentGazeX * 7.5;
 
         double headCenterX = 148.0 + HeadTranslate.X;
         double headCenterY = 82.0 + HeadTranslate.Y;
@@ -969,7 +1030,7 @@ public partial class CatView : UserControl
             new Point(_rightPaw.CurrentX, _rightPaw.CurrentY),
             elbowBendX: -6.0,
             halfWidthShoulder: 11.5,
-            halfWidthWrist: 8.0);
+            halfWidthWrist: 7.2);
 
         UpdateArmGeometry(
             LeftArmPath,
@@ -978,7 +1039,7 @@ public partial class CatView : UserControl
             new Point(_leftPaw.CurrentX, _leftPaw.CurrentY),
             elbowBendX: 5.0,
             halfWidthShoulder: 11.5,
-            halfWidthWrist: 8.0);
+            halfWidthWrist: 7.2);
 
         // Undulating S-curve Bezier tail
         UpdateTailGeometry(state);
