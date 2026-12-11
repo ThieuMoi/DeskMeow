@@ -20,12 +20,6 @@
               StrokeEndLineCap="Round"
               IsHitTestVisible="False"/>
 
-        <!-- Cute Compact Hind Feet (tucked snugly under belly, clearly visible above keyboard) -->
-        <Ellipse x:Name="RightHindPaw" Canvas.Left="124" Canvas.Top="192" Width="22" Height="13"
-                 Fill="{Binding BellyBrush}" Stroke="#B36B7078" StrokeThickness="1.1" IsHitTestVisible="False"/>
-        <Ellipse x:Name="LeftHindPaw" Canvas.Left="166" Canvas.Top="192" Width="22" Height="13"
-                 Fill="{Binding BellyBrush}" Stroke="#B36B7078" StrokeThickness="1.1" IsHitTestVisible="False"/>
-
         <!-- Deformable Procedural Bezier Torso + Seamless Neck (draggable) -->
         <Canvas x:Name="BodyHitArea" Background="Transparent" Cursor="SizeAll"
                 MouseLeftButtonDown="BodyHitArea_MouseLeftButtonDown">
@@ -35,6 +29,22 @@
                   Fill="{Binding BellyBrush}"
                   Opacity="0.9"/>
         </Canvas>
+
+        <!-- Cute Plump Tilted Hind Feet (in front of rounded torso bottom) -->
+        <Ellipse x:Name="RightHindPaw" Canvas.Left="124" Canvas.Top="190" Width="22" Height="14"
+                 Fill="{Binding BodyBrush}" Stroke="#734B5059" StrokeThickness="1.0"
+                 RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+            <Ellipse.RenderTransform>
+                <RotateTransform Angle="-8"/>
+            </Ellipse.RenderTransform>
+        </Ellipse>
+        <Ellipse x:Name="LeftHindPaw" Canvas.Left="170" Canvas.Top="190" Width="22" Height="14"
+                 Fill="{Binding BodyBrush}" Stroke="#734B5059" StrokeThickness="1.0"
+                 RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+            <Ellipse.RenderTransform>
+                <RotateTransform Angle="8"/>
+            </Ellipse.RenderTransform>
+        </Ellipse>
 
         <!-- 3D Trapezoid Keyboard Chassis (tucked right below hind feet) -->
         <Path Data="M 114,209 L 294,209 Q 299,209 301,214 L 312,255 Q 313,261 306,261 L 102,261 Q 95,261 96,255 L 107,214 Q 109,209 114,209 Z"
@@ -90,8 +100,8 @@
               Stroke="#7D828C" StrokeThickness="1.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
               Opacity="0.40" IsHitTestVisible="False"/>
 
-        <!-- Cat's Right Mitten Paw (viewer's left, rests on mouse or curls cutely near belly) -->
-        <Canvas x:Name="RightPawGroup" Canvas.Left="-10" Canvas.Top="-7.5" Width="20" Height="15"
+        <!-- Cat's Right Mitten Paw (viewer's left, smooth chubby pill with delicate lower rim) -->
+        <Canvas x:Name="RightPawGroup" Canvas.Left="-9.5" Canvas.Top="-7.5" Width="19" Height="15"
                 RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
             <Canvas.RenderTransform>
                 <TransformGroup>
@@ -99,13 +109,13 @@
                     <TranslateTransform x:Name="RightPawTranslate" X="64" Y="217"/>
                 </TransformGroup>
             </Canvas.RenderTransform>
-            <Ellipse Width="20" Height="15" Fill="{Binding BellyBrush}" Stroke="#B36B7078" StrokeThickness="1.1"/>
-            <Path Data="M 6,11 Q 10,13 14,11" Stroke="#806B7078" StrokeThickness="1.0"
+            <Ellipse x:Name="RightPawEllipse" Width="19" Height="15" Fill="{Binding BodyBrush}"/>
+            <Path Data="M 3,10 Q 9.5,15.5 16,10" Stroke="#8C6B7078" StrokeThickness="1.1"
                   StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
         </Canvas>
 
-        <!-- Cat's Left Mitten Paw (viewer's right, curls cutely near belly & strikes keys) -->
-        <Canvas x:Name="LeftPawGroup" Canvas.Left="-10" Canvas.Top="-7.5" Width="20" Height="15"
+        <!-- Cat's Left Mitten Paw (viewer's right, smooth chubby pill with delicate lower rim) -->
+        <Canvas x:Name="LeftPawGroup" Canvas.Left="-9.5" Canvas.Top="-7.5" Width="19" Height="15"
                 RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
             <Canvas.RenderTransform>
                 <TransformGroup>
@@ -113,8 +123,8 @@
                     <TranslateTransform x:Name="LeftPawTranslate" X="172" Y="184"/>
                 </TransformGroup>
             </Canvas.RenderTransform>
-            <Ellipse Width="20" Height="15" Fill="{Binding BellyBrush}" Stroke="#B36B7078" StrokeThickness="1.1"/>
-            <Path Data="M 6,11 Q 10,13 14,11" Stroke="#806B7078" StrokeThickness="1.0"
+            <Ellipse x:Name="LeftPawEllipse" Width="19" Height="15" Fill="{Binding BodyBrush}"/>
+            <Path Data="M 3,10 Q 9.5,15.5 16,10" Stroke="#8C6B7078" StrokeThickness="1.1"
                   StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
         </Canvas>
 

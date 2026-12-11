@@ -36,6 +36,8 @@ public partial class CatView : UserControl
     private static readonly SolidColorBrush MiddleMouseRestBrush = FreezeBrush(Color.FromRgb(107, 114, 128));
     private static readonly SolidColorBrush LightEyelidBrush = FreezeBrush(Color.FromRgb(0xD1, 0xD5, 0xDB));
     private static readonly SolidColorBrush DarkEyelidBrush = FreezeBrush(Color.FromRgb(0x2D, 0x25, 0x22));
+    private static readonly SolidColorBrush SolidHindFootStroke = FreezeBrush(Color.FromArgb(0x73, 0x4B, 0x50, 0x59));
+    private static readonly SolidColorBrush PatternedPawStroke = FreezeBrush(Color.FromArgb(0x8C, 0x9C, 0xA3, 0xAF));
 
     private readonly Dictionary<int, KeyVisual> _keyVisuals = new();
     private readonly HashSet<int> _pressedVisualKeys = new();
@@ -163,6 +165,23 @@ public partial class CatView : UserControl
         HeadStripesPath.Visibility = vis;
         NosePath.Visibility = vis;
         MouthPath.Visibility = vis;
+
+        string pawFillProp = isSolidCoat ? nameof(MainViewModel.BodyBrush) : nameof(MainViewModel.BellyBrush);
+        var pawFillBinding = new Binding(pawFillProp);
+        RightHindPaw.SetBinding(Shape.FillProperty, pawFillBinding);
+        LeftHindPaw.SetBinding(Shape.FillProperty, pawFillBinding);
+        RightPawEllipse.SetBinding(Shape.FillProperty, pawFillBinding);
+        LeftPawEllipse.SetBinding(Shape.FillProperty, pawFillBinding);
+
+        Brush hindStroke = isSolidCoat ? SolidHindFootStroke : PatternedPawStroke;
+        RightHindPaw.Stroke = hindStroke;
+        LeftHindPaw.Stroke = hindStroke;
+
+        Brush? frontStroke = isSolidCoat ? null : PatternedPawStroke;
+        RightPawEllipse.Stroke = frontStroke;
+        LeftPawEllipse.Stroke = frontStroke;
+        RightPawEllipse.StrokeThickness = isSolidCoat ? 0.0 : 1.0;
+        LeftPawEllipse.StrokeThickness = isSolidCoat ? 0.0 : 1.0;
 
         if (_viewModel is not null)
         {
@@ -974,24 +993,24 @@ public partial class CatView : UserControl
         var leftNeck = new Point(headCenterX - 24.0, headCenterY + 14.0);
         var rightNeck = new Point(headCenterX + 26.0, headCenterY + 10.0);
 
-        // Plump, upright, seamless sitting torso flowing continuously from wide neck/shoulders to sitting base
+        // Plush, rounded, pear-shaped sitting torso with smooth bottom belly arc (zero sharp corners)
         var torso = new StreamGeometry();
         using (var ctx = torso.Open())
         {
             ctx.BeginFigure(leftNeck, true, true);
             ctx.BezierTo(
-                new Point(chestX - 38.0 + spineBend * 0.35, chestY + 22.0),
-                new Point(114.0 + spineBend * 0.2, 166.0),
-                new Point(122.0, 192.0),
+                new Point(chestX - 38.0 + spineBend * 0.35, chestY + 26.0),
+                new Point(110.0 + spineBend * 0.2, 178.0),
+                new Point(132.0, 194.0),
                 true, true);
             ctx.BezierTo(
-                new Point(146.0, 198.0),
-                new Point(182.0, 198.0),
-                new Point(202.0, 192.0),
+                new Point(148.0, 201.0),
+                new Point(176.0, 201.0),
+                new Point(192.0, 194.0),
                 true, true);
             ctx.BezierTo(
-                new Point(206.0 + spineBend * 0.25, 164.0),
-                new Point(chestX + 36.0 + spineBend * 0.55, chestY + 22.0),
+                new Point(214.0 + spineBend * 0.25, 178.0),
+                new Point(chestX + 36.0 + spineBend * 0.55, chestY + 26.0),
                 rightNeck,
                 true, true);
             ctx.LineTo(leftNeck, true, true);
